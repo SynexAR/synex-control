@@ -1,0 +1,16 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_install:
+	dh_install
+	# Ensure executable permissions AFTER files are installed
+	chmod +x debian/synex-control/usr/share/synex-control/synex-control
+	chmod +x debian/synex-control/usr/share/synex-control/modules/synex-control-*
+
+override_dh_installchangelogs:
+	dh_installchangelogs
+
+override_dh_compress:
+	dh_compress -X.sh

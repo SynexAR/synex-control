@@ -1,0 +1,4 @@
+src/bin/synex-control usr/bin
+src/synex-control usr/share/synex-control
+src/lib/* usr/share/synex-control/lib
+src/modules/* usr/share/synex-control/modules

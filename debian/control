@@ -1,0 +1,37 @@
+Source: synex-control
+Section: admin
+Priority: optional
+Maintainer: Synex Team <root@synex.ar>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+Homepage: https://synex.ar
+
+Package: synex-control
+Architecture: all
+Depends: ${misc:Depends},
+         bash (>= 4.0),
+         coreutils,
+         systemd,
+         util-linux
+Recommends: sudo
+Description: System administration control panel for Synex
+ Synex Control is a comprehensive system administration suite that provides
+ a unified interface for managing users, network configuration, and system
+ services.
+ .
+ Features:
+  - User and group management with advanced options
+  - Network interface configuration (static/DHCP)
+  - SSH server security hardening
+  - Samba file sharing with audit logging
+  - NFS server configuration
+  - Unattended upgrades configuration
+  - Firewall management (nftables)
+  - Service monitoring and log viewing
+  - Bilingual interface (English/Spanish)
+  - Modular architecture for extensibility
+  - Auto-installation of required components per module
+ .
+ Each module automatically installs its required dependencies when
+ first accessed, allowing flexible deployment without forcing
+ installation of unused services.

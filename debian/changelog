@@ -1,0 +1,190 @@
+synex-control (1.3.0) stable; urgency=medium
+
+  * Unified navigation model across all modules:
+    - ESC now goes back one level from every menu and every text prompt
+    - "0" now returns to the Synex Control main menu from any depth
+    - "0" remains "Exit" only in the launcher root menu
+    - Added navigation hint line below the "0)" entry in every menu
+    - Added nav_to_main() and print_nav_hint() helpers in common.sh
+    - Added DIM color and nav_esc_hint string (Spanish/English)
+  * Network module brought in line with the rest of the interface:
+    - Migrated all remaining raw read prompts to the filtered input handler
+      (hostname, DNS, gateway, interface selection, static IP fields)
+    - ESC now exits every network prompt instead of hanging the input
+    - Added empty-input check when changing hostname
+    - Translated the static IP prompts, previously hardcoded in English
+    - Removed embedded numbering from menu entries and aligned menu
+      formatting and colors with the users and services modules
+  * Exit and cancellation messages:
+    - Removed leftover messages shown when returning from a module to the
+      main menu ("Operation cancelled", "Exiting...")
+    - Ctrl+C now shows the same closing message as a deliberate exit
+  * Fixed services module:
+    - Fixed double ENTER prompt after viewing the status of all services
+  * Removed the redundant inline "(ESC to go back)" hint from text prompts
+
+ -- Synex Team <root@synex.ar>  Wed, 05 Aug 2026 23:50:00 -0300
+
+synex-control (1.2.2) stable; urgency=medium
+
+  * Fixed critical Firewall module security issue:
+    - Fixed firewall policy defaulting to 'accept' instead of 'drop'
+    - Ports now properly blocked when closed (previously remained accessible)
+    - Reordered rule persistence to prevent systemctl from overwriting policy
+    - Changed systemctl start to restart for proper rule reload
+    - Added save_firewall_rules calls after opening/closing ports
+  * This is a critical security fix - upgrade immediately if using firewall module
+
+ -- Synex Team <root@synex.ar>  Sun, 2 May 2026 20:30:00 -0300
+
+synex-control (1.2.1) stable; urgency=medium
+
+  * Fixed Firewall module behavior:
+    - Removed automatic port opening when enabling firewall
+    - Port detection still available for user reference
+    - Users must now manually open ports as needed
+
+ -- Synex Team <root@synex.ar>  Sun, 12 Apr 2026 02:00:00 -0300
+
+synex-control (1.2.0) stable; urgency=medium
+
+  * Visual improvements and consistency:
+    - Simplified header: bold title with single line separator
+    - Color-coded pager command bar (no line separators)
+    - Green color for user input characters
+    - Removed parentheses from subtitles (only titles keep brackets)
+    - 2-space indentation for pager items (flush-left titles)
+    - Ctrl+C interrupt handler with warning messages
+    - Consistent menu formatting across modules (1) 2) 3) pattern)
+    - Yellow color for option 0) (Back/Exit)
+    - ASCII-only characters (no Unicode symbols for compatibility)
+    - White breadcrumb separators with bold current location
+  * Input handling refinements:
+    - ESC support in all input fields (DNS, user creation, service config)
+    - Silent cancel on ESC (no "Input cancelled" message)
+  * Services module improvements:
+    - Fixed status display to use ASCII box drawing
+    - Added ESC support to all service configuration menus
+    - Fixed SSH configuration breadcrumb updates
+    - Corrected double colon issues in prompts
+    - Improved Samba share management:
+      - Share details now use custom pager with colors
+      - Fixed user management with proper validation
+      - Show available users and current share users
+      - Fixed grep errors in user list filtering
+  * User module improvements:
+    - Modified user selection by number instead of username
+    - Color-coded user details display
+    - ESC support in user creation and modification
+    - Fixed home directory validation
+
+ -- Synex Team <root@synex.ar>  Thu, 12 Feb 2026 12:00:00 -0300
+
+synex-control (1.1.1) stable; urgency=medium
+
+  * UX navigation improvements (breadcrumbs):
+    - Added breadcrumb tracking system in common.sh (push/pop/set)
+    - Display breadcrumb trail in header (e.g., "Synex Control > Services > SSH")
+    - Updated modules to set breadcrumbs on menu entry
+    - Replaced custom headers in services module with show_header()
+    - Added bilingual breadcrumbs (Spanish/English)
+  * Input handling improvements (menus and text fields):
+    - Added read_menu_option() in common.sh:
+      - ESC works consistently to go back/exit in all menus
+      - Filters special keys (F1-F12, arrows) to prevent garbage output
+      - Backspace support for input correction
+    - Applied read_menu_option() across modules:
+      - synex-control-services: SSH, NFS, Firewall, Updates, Samba menus
+      - synex-control-net: main menu and interface config
+    - Added read_input() for general text fields with shared filtered input backend:
+      - Special keys no longer produce garbage in any input field
+      - Refactored synex-control-users to use new input handler
+  * Listings and output display:
+    - Added show_with_pager() in common.sh to display long output via less (scroll support)
+    - Updated list_users() and list_groups() to use the pager
+    - Updated network config display to use show_with_pager() instead of pause
+    - Added bilingual navigation hints (↑↓ to navigate, q to quit)
+
+ -- Synex Team <root@synex.ar>  Sun, 25 Jan 2026 20:30:00 -0300
+
+synex-control (1.1.0) stable; urgency=medium
+
+  * Network module DNS refactor (Debian default / no resolvconf):
+    - Replaced DNS persistence model with /etc/synex-control/dns.conf (single source of truth)
+    - DHCP behavior:
+      - If dns.conf is empty, Synex forces DNS to the detected gateway (as before)
+      - If dns.conf has values, Synex uses ONLY dns.conf (no gateway override)
+    - Static IP behavior:
+      - If dns.conf is empty, Synex leaves system without resolver (no gateway-as-DNS fallback)
+      - If dns.conf has values, Synex uses ONLY dns.conf
+    - DNS management UX improvements:
+      - Manage DNS now REPLACES the DNS list (unique, max 3)
+      - Pressing ENTER with empty input keeps the current configuration (no changes)
+    - Added/updated hooks to ensure persistence across reboots and renewals:
+      - /etc/network/if-up.d/synex-control-dns
+      - /etc/dhcpcd.exit-hook integration
+
+ -- Synex Team <root@synex.ar>  Thu, 18 Dec 2025 03:30:00 -0300
+
+synex-control (1.0.3) stable; urgency=medium
+
+  * Updated debian/control:
+    - Removed resolvconf from package dependencies due to build issues
+
+ -- Synex Team <root@synex.ar>  Sat, 06 Dec 2025 23:30:00 -0300
+
+synex-control (1.0.2) stable; urgency=medium
+
+  * Fixed Network module DNS configuration:
+    - Added resolvconf as package dependency for proper DNS handling
+    - Removed manual /etc/resolv.conf manipulation
+    - Removed dhcpcd workarounds (.tail file handling)
+    - DNS now properly configured via dns-nameservers in interfaces files
+    - resolvconf automatically manages /etc/resolv.conf on ifup/ifdown
+  * Updated debian/control:
+    - Added resolvconf to package dependencies
+
+ -- Synex Team <root@synex.ar>  Sat, 06 Dec 2025 23:30:00 -0300
+
+synex-control (1.0.1) stable; urgency=medium
+  * Fixed NFS module:
+    - Fixed subnet preservation when changing directory or permissions
+    - Fixed directory permissions (now correctly set to 777 for NFS access)
+    - Fixed base directory management (/srv/nfs/ as fixed base path)
+    - Fixed exports file corruption when using multiple subnets
+    - Added input validation for directory names
+    - Improved error handling in export and reload operations
+  * Fixed Network module:
+    - Fixed duplicate IP assignment when switching from DHCP to static
+    - Auto-comment conflicting entries in /etc/network/interfaces
+    - Improved interface configuration handling
+
+ -- Synex Team <root@synex.ar>  Sat, 06 Dec 2025 22:30:00 -0300
+
+synex-control (1.0.0) stable; urgency=medium
+
+  * Initial release of Synex Control system administration suite
+  * User Management module:
+    - Create, delete, and modify system users
+    - Manage groups and group memberships
+    - Configure user shells, home directories, and comments
+    - Password management with validation
+    - Sudo access control
+  * Network Configuration module:
+    - Network interface management
+    - Static and DHCP configuration
+    - DNS and gateway settings
+    - Connection monitoring and diagnostics
+  * Services Configuration module:
+    - SSH server management and security hardening
+    - Samba/CIFS file sharing with full audit logging
+    - NFS server configuration
+    - Unattended upgrades configuration
+    - Firewall management (nftables)
+    - Service monitoring and log viewing
+  * Bilingual interface (English/Spanish)
+  * Comprehensive logging system
+  * Modular architecture for easy maintenance
+  * Auto-installation of required components per module
+
+ -- Synex Team <root@synex.ar>  Sun, 30 Nov 2025 22:30:00 -0300
